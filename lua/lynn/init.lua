@@ -201,6 +201,7 @@ lynn.default_hooks = {
 ---@param plug lynn.plug
 ---@param hook string
 ---@param fn function
+---@return any hook result
 local function wraphook(plug, hook, fn)
   if not fn or type(fn) ~= "function" then
     return
@@ -213,12 +214,14 @@ local function wraphook(plug, hook, fn)
       logerr("error running hook", { hook = hook, ["plug.name"] = plug.name })
       return logtrace("wraphook", result)
     end
+    return result
   end
 end
 
 ---@param plug lynn.plug
 ---@param hook string
 ---@param use_default? boolean
+---@return any hook result
 function lynn.runhook(plug, hook, use_default)
   if type(hook) ~= "string" then
     return
@@ -228,11 +231,10 @@ function lynn.runhook(plug, hook, use_default)
     if not use_default then
       return
     end
-    wraphook(plug, hook, lynn.default_hooks[hook])
-    return
+    return wraphook(plug, hook, lynn.default_hooks[hook])
   end
 
-  wraphook(plug, hook, fn)
+  return wraphook(plug, hook, fn)
 end
 
 ---@param plug lynn.plug
@@ -260,17 +262,20 @@ local function pack_lazy(plug)
 end
 
 --- load a plugin
+--- - check init hook (cond)
 --- - add the plugin to the loaded list
 --- - check deps
 --- - run |:packadd|
---- - run init/config hooks
+--- - run config hook
 --- - check if `after/` dirs should be loaded
 ---@param plug lynn.plug
 function lynn.plugadd(plug)
   if type(plug) == "string" then
     plug = lynn.plugins[plug]
   end
-  if lynn.loaded[plug.path] then
+
+  local cond = lynn.runhook(plug, "init", true)
+  if cond == false or lynn.loaded[plug.path] then
     return
   end
 
@@ -283,7 +288,6 @@ function lynn.plugadd(plug)
   n_loaded = n_loaded + 1
   lynn.loaded[plug.path] = { plug = plug, id = n_loaded }
 
-  lynn.runhook(plug, "init", true)
   lynn.runhook(plug, "load", true)
   lynn.runhook(plug, "config", true)
 end

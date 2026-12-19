@@ -36,20 +36,19 @@ vim.api.nvim_create_autocmd("PackChanged", {
   end,
 })
 
-vim.api.nvim_create_user_command("PackUpdate", function(props)
-  ---@type string[]|nil
-  local names = props.fargs
-  if #names == 0 then
-    names = nil
-  end
-  vim.pack.update(names)
-end, {
-  nargs = "*",
-  complete = "packadd",
-})
-vim.api.nvim_create_user_command("PackSync", function()
-  lynn.sync()
-end, {})
-vim.api.nvim_create_user_command("PackClean", function()
-  lynn.clean()
-end, {})
+if not vim.version.ge(vim.version(), { 0, 13 }) then
+  vim.api.nvim_create_user_command("PackUpdate", function(props)
+    ---@type string[]|nil
+    local names = props.fargs
+    if #names == 0 then
+      names = nil
+    end
+    vim.pack.update(names)
+  end, {
+    nargs = "*",
+    complete = "packadd",
+  })
+  vim.api.nvim_create_user_command("PackClean", function()
+    lynn.clean()
+  end, {})
+end

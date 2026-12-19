@@ -431,11 +431,6 @@ function lynn.setup(plugins, nopack)
   })
 end
 
-function lynn.sync()
-  -- update
-  vim.pack.update()
-end
-
 --- delete inactive plugins.
 --- these include all plugin directories that are not in `vim.pack`.
 function lynn.clean()
